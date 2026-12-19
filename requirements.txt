@@ -1,0 +1,12 @@
+streamlit>=1.32
+faster-whisper
+moviepy
+google-genai
+numpy
+opencv-python-headless
+mediapipe
+SpeechRecognition
+gTTS
+scikit-learn
+joblib
+Pillow

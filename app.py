@@ -236,19 +236,55 @@ elif page == "Translation":
 
     st.header("🌐 Translation")
 
+    if not api_key:
+        st.warning("⚠️ Please enter a Gemini API Key in the sidebar to use translation.")
+
     language = st.selectbox(
         "Select Language",
-        ["Hindi", "Marathi"]
+        ["Hindi", "Marathi", "Tamil", "Telugu", "Bengali", "Gujarati", "Kannada", "Malayalam", "Punjabi", "Urdu"]
     )
 
     text = st.text_area(
-        "Enter Text"
+        "Enter Text",
+        height=200,
+        placeholder="Paste lecture text or notes to translate..."
     )
 
-    st.button("Translate")
+    if "translated_result" not in st.session_state:
+        st.session_state.translated_result = ""
+
+    if st.button("Translate"):
+        if not api_key:
+            st.error("⚠️ Please enter a Gemini API Key in the sidebar.")
+        elif not text.strip():
+            st.warning("Please enter text to translate.")
+        else:
+            with st.spinner(f"Translating to {language}..."):
+                try:
+                    from google import genai
+                    client = genai.Client(api_key=api_key)
+                    prompt = f"""
+                    You are a helpful translation assistant for educational content.
+                    Translate the following text into {language}.
+                    - Keep the meaning accurate and clear for students.
+                    - Preserve formatting (headings, bullet points, paragraphs) where possible.
+                    - If there are technical terms, keep the term and add a short {language} explanation in parentheses when helpful.
+
+                    Text:
+                    \"\"\"{text}\"\"\"
+                    """
+                    response = client.models.generate_content(
+                        model="gemini-2.0-flash",
+                        contents=prompt
+                    )
+                    st.session_state.translated_result = response.text
+                except Exception as e:
+                    st.error(f"Error translating content: {str(e)}")
 
     st.text_area(
-        "Translated Output"
+        "Translated Output",
+        value=st.session_state.translated_result,
+        height=250
     )
 
 elif page == "Two-Way ISL Translator":
