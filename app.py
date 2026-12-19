@@ -327,7 +327,7 @@ elif page == "Audio Transcription":
             # (Streamlit component iframes can block mic/speech APIs unless allow is set.)
             import base64, html as _html
             data = base64.b64encode(html_content.encode("utf-8")).decode("utf-8")
-            srcdoc = _html.escape(html_content)
+            srcdoc = _html.escape(html_content, quote=True).replace("\r\n", "&#10;").replace("\n", "&#10;")
             st.markdown(
                 f'<iframe srcdoc="{srcdoc}" allow="microphone *; clipboard-write *" '
                 f'style="width:100%;height:720px;border:none;border-radius:12px;background:#f4f6f8;"></iframe>',
