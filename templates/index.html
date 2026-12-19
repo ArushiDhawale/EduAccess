@@ -1,487 +1,201 @@
-<!DOCTYPE html>
-<html lang="en">
+<div id="ea-live-stt" style="font-family: Arial, sans-serif; background:#f4f6f8; margin:0; padding:20px; border-radius:12px;">
+  <style>
+    #ea-live-stt * { box-sizing: border-box; }
+    #ea-live-stt .container { max-width: 1000px; margin: auto; }
+    #ea-live-stt .header { text-align: center; margin-bottom: 20px; }
+    #ea-live-stt .header h1 { margin-bottom: 8px; font-size: 30px; color:#1f3a5f; }
+    #ea-live-stt .header h2 { margin: 0 0 8px 0; font-size: 22px; color:#2b6cb0; }
+    #ea-live-stt .header p { color: #666; font-size: 16px; margin:0; }
+    #ea-live-stt .status { text-align: center; font-size: 18px; font-weight: bold; margin: 18px 0; }
+    #ea-live-stt .live { color: #dc3545; }
+    #ea-live-stt .stopped { color: #555; }
+    #ea-live-stt .caption-box { background: white; border-radius: 15px; padding: 28px; min-height: 280px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-bottom: 20px; border:1px solid #e6edf5; }
+    #ea-live-stt .section-title { font-size: 14px; font-weight: bold; color: #777; margin-bottom: 14px; text-transform: uppercase; letter-spacing: .04em; }
+    #ea-live-stt #finalText { font-size: 22px; line-height: 1.7; color: #222; }
+    #ea-live-stt #interim { font-size: 22px; line-height: 1.7; color: #888; font-style: italic; }
+    #ea-live-stt .buttons { text-align: center; margin: 18px 0; }
+    #ea-live-stt button { padding: 12px 20px; margin: 5px; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    #ea-live-stt #startBtn { background: #28a745; color: white; }
+    #ea-live-stt #stopBtn { background: #dc3545; color: white; }
+    #ea-live-stt #clearBtn { background: #555; color: white; }
+    #ea-live-stt #downloadBtn { background: #2563eb; color: white; }
+    #ea-live-stt button:hover { opacity: 0.9; }
+    #ea-live-stt .info { background: #eaf2ff; padding: 14px 16px; border-radius: 8px; margin-top: 16px; color: #333; font-size: 14px; line-height: 1.5; }
+    #ea-live-stt .warn { background: #fff8e6; border: 1px solid #f2dfae; }
+  </style>
 
-<head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>EduAccess - Live Captions</title>
-
-    <style>
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f8;
-            margin: 0;
-            padding: 30px;
-        }
-
-        .container {
-            max-width: 1000px;
-            margin: auto;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        .header h1 {
-            margin-bottom: 8px;
-            font-size: 32px;
-        }
-
-        .header p {
-            color: #666;
-            font-size: 17px;
-        }
-
-        .status {
-            text-align: center;
-            font-size: 18px;
-            font-weight: bold;
-            margin: 20px;
-        }
-
-        .live {
-            color: #dc3545;
-        }
-
-        .stopped {
-            color: #555;
-        }
-
-        .caption-box {
-            background: white;
-            border-radius: 15px;
-            padding: 35px;
-            min-height: 350px;
-
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-
-            margin-bottom: 25px;
-        }
-
-        .section-title {
-            font-size: 15px;
-            font-weight: bold;
-            color: #777;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-        }
-
-        #finalText {
-            font-size: 25px;
-            line-height: 1.7;
-            color: #222;
-        }
-
-        #interim {
-            font-size: 25px;
-            line-height: 1.7;
-            color: #888;
-            font-style: italic;
-        }
-
-        .buttons {
-            text-align: center;
-            margin: 20px 0;
-        }
-
-        button {
-            padding: 14px 22px;
-            margin: 5px;
-
-            border: none;
-            border-radius: 8px;
-
-            font-size: 16px;
-            font-weight: bold;
-
-            cursor: pointer;
-        }
-
-        #startBtn {
-            background: #28a745;
-            color: white;
-        }
-
-        #stopBtn {
-            background: #dc3545;
-            color: white;
-        }
-
-        #clearBtn {
-            background: #555;
-            color: white;
-        }
-
-        #downloadBtn {
-            background: #2563eb;
-            color: white;
-        }
-
-        button:hover {
-            opacity: 0.85;
-        }
-
-        .info {
-            background: #eaf2ff;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 20px;
-            color: #333;
-        }
-
-    </style>
-</head>
-
-
-<body>
-
-<div class="container">
-
+  <div class="container">
     <div class="header">
-
-        <h1>🎓 EduAccess</h1>
-
-        <h2>🎙️ Live Lecture Captions</h2>
-
-        <p>
-            Real-time speech-to-text for accessible learning
-        </p>
-
+      <h1>🎓 EduAccess</h1>
+      <h2>🎙️ Live Lecture Captions</h2>
+      <p>Real-time speech-to-text for accessible learning</p>
     </div>
 
-
-    <div class="status stopped" id="status">
-
-        ⚪ Lecture Not Started
-
-    </div>
-
+    <div class="status stopped" id="ea-status">⚪ Lecture Not Started</div>
 
     <div class="caption-box">
-
-        <div class="section-title">
-            Live Transcript
-        </div>
-
-        <!-- Permanent transcript -->
-        <div id="finalText"></div>
-
-        <!-- Currently spoken words -->
-        <div id="interim"></div>
-
+      <div class="section-title">Live Transcript</div>
+      <div id="finalText"></div>
+      <div id="interim"></div>
     </div>
-
 
     <div class="buttons">
-
-        <button id="startBtn">
-            🎙️ Start Lecture
-        </button>
-
-        <button id="stopBtn">
-            ⏹️ Stop Lecture
-        </button>
-
-        <button id="clearBtn">
-            🗑️ Clear
-        </button>
-
-        <button id="downloadBtn">
-            💾 Download Transcript
-        </button>
-
+      <button id="startBtn" type="button">🎙️ Start Lecture</button>
+      <button id="stopBtn" type="button">⏹️ Stop Lecture</button>
+      <button id="clearBtn" type="button">🗑️ Clear</button>
+      <button id="downloadBtn" type="button">💾 Download Transcript</button>
     </div>
 
-
-    <div class="info">
-
-        💡 <b>How it works:</b>
-        Press <b>Start Lecture</b> once.
-        EduAccess will continuously convert the lecturer's
-        speech into live captions.
-        Press <b>Stop Lecture</b> when the lecture ends.
-
+    <div class="info" id="ea-info">
+      💡 <b>How it works:</b> Press <b>Start Lecture</b> and allow microphone access.
+      Captions appear live. Press <b>Stop Lecture</b> when finished.
+      <br><br>
+      <b>Note:</b> Live captions work best in <b>Google Chrome</b> on desktop and require microphone permission.
     </div>
+  </div>
 
+  <script>
+    (function () {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const downloadBtn = document.getElementById("downloadBtn");
+      const finalText = document.getElementById("finalText");
+      const interim = document.getElementById("interim");
+      const status = document.getElementById("ea-status");
+      const info = document.getElementById("ea-info");
+
+      if (!SpeechRecognition) {
+        status.innerHTML = "⚠️ Speech recognition is not supported in this browser.";
+        status.className = "status stopped";
+        info.className = "info warn";
+        info.innerHTML = "⚠️ This browser does not support the Web Speech API. Please open this app in <b>Google Chrome</b> or <b>Microsoft Edge</b> on desktop for live lecture captions.";
+        startBtn.disabled = true;
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = "en-US";
+      recognition.maxAlternatives = 1;
+
+      let isRecording = false;
+      let restartTimer = null;
+
+      function setStatus(text, live) {
+        status.innerHTML = text;
+        status.className = "status " + (live ? "live" : "stopped");
+      }
+
+      startBtn.onclick = async function () {
+        if (isRecording) return;
+        setStatus("⏳ Requesting microphone permission...", false);
+
+        // Pre-request mic permission so the browser prompt appears clearly.
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            throw new Error("Microphone API is not available in this browser/context.");
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+        } catch (err) {
+          console.error("Microphone permission error:", err);
+          isRecording = false;
+          setStatus("⚠️ Microphone permission denied or unavailable", false);
+          info.className = "info warn";
+          info.innerHTML = "⚠️ Microphone access was blocked or unavailable. Allow microphone permission for this site (browser address-bar lock icon → Site settings), make sure you're on HTTPS, then click <b>Start Lecture</b> again.<br><br><small>" + (err && err.message ? err.message : err) + "</small>";
+          return;
+        }
+
+        try {
+          isRecording = true;
+          recognition.start();
+          setStatus("🔴 Listening to Lecture...", true);
+        } catch (err) {
+          console.error("Recognition start error:", err);
+          isRecording = false;
+          setStatus("⚠️ Could not start speech recognition: " + (err && (err.name + ": " + err.message) ? (err.name + ": " + err.message) : err), false);
+          info.className = "info warn";
+          info.innerHTML = "⚠️ Speech recognition could not start. Use <b>Google Chrome/Edge</b> on desktop, allow microphone access, and ensure the page is served over <b>HTTPS</b>.";
+        }
+      };
+
+      stopBtn.onclick = function () {
+        isRecording = false;
+        if (restartTimer) { clearTimeout(restartTimer); restartTimer = null; }
+        try { recognition.stop(); } catch (e) {}
+        interim.innerHTML = "";
+        setStatus("⚪ Lecture Stopped", false);
+      };
+
+      recognition.onresult = function (event) {
+        let currentInterim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText.innerHTML += transcript + " ";
+          } else {
+            currentInterim += transcript;
+          }
+        }
+        interim.innerHTML = currentInterim;
+      };
+
+      recognition.onerror = function (event) {
+        console.log("Speech recognition error:", event.error);
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          isRecording = false;
+          setStatus("⚠️ Microphone permission denied", false);
+          info.className = "info warn";
+          info.innerHTML = "⚠️ Microphone permission was denied. Allow microphone access for this site and try again. On deployed apps, make sure you are using HTTPS.";
+        } else if (event.error === "audio-capture") {
+          isRecording = false;
+          setStatus("⚠️ No microphone found", false);
+        } else if (event.error === "network") {
+          setStatus("⚠️ Network error (speech service unreachable). Check internet and try again.", false);
+        } else if (event.error === "no-speech") {
+          // harmless; recognition may auto-restart
+          setStatus("🔴 Listening... (no speech detected yet)", true);
+        } else if (event.error === "aborted") {
+          // ignore if we intentionally stopped
+          if (isRecording) setStatus("⚠️ Recognition aborted. Retrying...", true);
+        } else {
+          setStatus("⚠️ Error: " + event.error, !isRecording ? false : true);
+        }
+      };
+
+      recognition.onend = function () {
+        if (isRecording) {
+          // Restart after short delay to avoid rapid loop errors.
+          restartTimer = setTimeout(function () {
+            try { recognition.start(); } catch (e) { console.log(e); }
+          }, 400);
+        }
+      };
+
+      clearBtn.onclick = function () {
+        finalText.innerHTML = "";
+        interim.innerHTML = "";
+      };
+
+      downloadBtn.onclick = function () {
+        const transcript = (finalText.innerText || "").trim();
+        if (!transcript) {
+          alert("There is no transcript to download yet.");
+          return;
+        }
+        const blob = new Blob([transcript], { type: "text/plain" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "EduAccess_Lecture_Transcript.txt";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      };
+    })();
+  </script>
 </div>
-
-
-<script>
-
-    // --------------------------------
-    // CHECK BROWSER SUPPORT
-    // --------------------------------
-
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-
-    if (!SpeechRecognition) {
-
-        alert(
-            "Speech Recognition is not supported. " +
-            "Please use Google Chrome."
-        );
-
-    } else {
-
-        const recognition = new SpeechRecognition();
-
-        recognition.continuous = true;
-
-        recognition.interimResults = true;
-
-        recognition.lang = "en-US";
-
-
-        // --------------------------------
-        // ELEMENTS
-        // --------------------------------
-
-        const startBtn =
-            document.getElementById("startBtn");
-
-        const stopBtn =
-            document.getElementById("stopBtn");
-
-        const clearBtn =
-            document.getElementById("clearBtn");
-
-        const downloadBtn =
-            document.getElementById("downloadBtn");
-
-        const finalText =
-            document.getElementById("finalText");
-
-        const interim =
-            document.getElementById("interim");
-
-        const status =
-            document.getElementById("status");
-
-
-        let isRecording = false;
-
-
-        // --------------------------------
-        // START
-        // --------------------------------
-
-        startBtn.onclick = function () {
-
-            if (isRecording)
-                return;
-
-            isRecording = true;
-
-            recognition.start();
-
-            status.innerHTML =
-                "🔴 Listening to Lecture...";
-
-            status.className =
-                "status live";
-
-        };
-
-
-        // --------------------------------
-        // STOP
-        // --------------------------------
-
-        stopBtn.onclick = function () {
-
-            isRecording = false;
-
-            recognition.stop();
-
-            interim.innerHTML = "";
-
-            status.innerHTML =
-                "⚪ Lecture Stopped";
-
-            status.className =
-                "status stopped";
-
-        };
-
-
-        // --------------------------------
-        // SPEECH RESULT
-        // --------------------------------
-
-        recognition.onresult = function(event) {
-
-            let currentInterim = "";
-
-
-            for (
-                let i = event.resultIndex;
-                i < event.results.length;
-                i++
-            ) {
-
-                const transcript =
-                    event.results[i][0].transcript;
-
-
-                if (event.results[i].isFinal) {
-
-                    finalText.innerHTML +=
-                        transcript + " ";
-
-                } else {
-
-                    currentInterim +=
-                        transcript;
-
-                }
-
-            }
-
-
-            interim.innerHTML =
-                currentInterim;
-
-
-            // Automatically scroll
-            // to latest caption
-
-            window.scrollTo(
-                0,
-                document.body.scrollHeight
-            );
-
-        };
-
-
-        // --------------------------------
-        // ERROR
-        // --------------------------------
-
-        recognition.onerror = function(event) {
-
-            console.log(
-                "Speech recognition error:",
-                event.error
-            );
-
-
-            if (event.error === "not-allowed") {
-
-                status.innerHTML =
-                    "⚠️ Microphone permission denied";
-
-            } else {
-
-                status.innerHTML =
-                    "⚠️ Error: " + event.error;
-
-            }
-
-        };
-
-
-        // --------------------------------
-        // RESTART AFTER INTERRUPTION
-        // --------------------------------
-
-        recognition.onend = function() {
-
-            if (isRecording) {
-
-                try {
-
-                    recognition.start();
-
-                } catch (error) {
-
-                    console.log(error);
-
-                }
-
-            }
-
-        };
-
-
-        // --------------------------------
-        // CLEAR
-        // --------------------------------
-
-        clearBtn.onclick = function() {
-
-            finalText.innerHTML = "";
-
-            interim.innerHTML = "";
-
-        };
-
-
-        // --------------------------------
-        // DOWNLOAD TRANSCRIPT
-        // --------------------------------
-
-        downloadBtn.onclick = function() {
-
-            const transcript =
-                finalText.innerText.trim();
-
-
-            if (transcript === "") {
-
-                alert(
-                    "There is no transcript to download yet."
-                );
-
-                return;
-
-            }
-
-
-            const blob =
-                new Blob(
-                    [transcript],
-                    { type: "text/plain" }
-                );
-
-
-            const url =
-                URL.createObjectURL(blob);
-
-
-            const link =
-                document.createElement("a");
-
-
-            link.href = url;
-
-            link.download =
-                "EduAccess_Lecture_Transcript.txt";
-
-
-            link.click();
-
-
-            URL.revokeObjectURL(url);
-
-        };
-
-    }
-
-</script>
-
-</body>
-
-</html>

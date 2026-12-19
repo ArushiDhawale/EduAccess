@@ -33,7 +33,7 @@ import streamlit.components.v1 as components
 # Local option: paste your key below (keep the quotes).
 # Example: GEMINI_API_KEY = "AIzaSy..."
 # ============================================================
-GEMINI_API_KEY = "PASTE_YOUR_GEMINI_API_KEY_HERE"
+GEMINI_API_KEY = st.secrets["GEMINI_API_KEY"]
 
 st.set_page_config(
     page_title="EduAccess",
@@ -318,11 +318,27 @@ elif page == "Audio Transcription":
 
     with tab_live:
         st.subheader("🎙️ Live Speech-to-Text")
+        st.caption("Works best in Google Chrome on desktop. Allow microphone permission when prompted.")
         html_path = os.path.join(os.path.dirname(__file__), "templates", "index.html")
         if os.path.exists(html_path):
             with open(html_path, "r", encoding="utf-8") as f:
                 html_content = f.read()
-            components.html(html_content, height=650, scrolling=True)
+            # Render via a plain iframe with explicit microphone permission.
+            # (Streamlit component iframes can block mic/speech APIs unless allow is set.)
+            import base64, html as _html
+            data = base64.b64encode(html_content.encode("utf-8")).decode("utf-8")
+            srcdoc = _html.escape(html_content)
+            st.markdown(
+                f'<iframe srcdoc="{srcdoc}" allow="microphone *; clipboard-write *" '
+                f'style="width:100%;height:720px;border:none;border-radius:12px;background:#f4f6f8;"></iframe>',
+                unsafe_allow_html=True,
+            )
+            st.markdown(
+                f'<p style="margin-top:8px;color:#5f7288;font-size:0.9rem;">If the button does not start, '
+                f'<a href="data:text/html;charset=utf-8;base64,{data}" target="_blank" style="color:#2b6cb0;font-weight:600;">open Live Captions in a new tab</a> '
+                f'and allow microphone access.</p>',
+                unsafe_allow_html=True,
+            )
         else:
             st.error("index.html not found in templates directory.")
 
