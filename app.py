@@ -3,32 +3,143 @@ import streamlit as st
 import tempfile
 from moviepy import VideoFileClip
 from faster_whisper import WhisperModel
+
+# Compatibility fix: some PyAV versions don't accept metadata_errors in av.open(),
+# but faster-whisper passes it. Retry av.open without that argument when needed.
+try:
+    import av as _av
+
+    _original_av_open = _av.open
+
+    def _safe_av_open(*args, **kwargs):
+        try:
+            return _original_av_open(*args, **kwargs)
+        except TypeError as e:
+            if "metadata_errors" in str(e) and "metadata_errors" in kwargs:
+                kwargs.pop("metadata_errors", None)
+                return _original_av_open(*args, **kwargs)
+            raise
+
+    _av.open = _safe_av_open
+except Exception:
+    pass
 from utils.summarizer import generate_lecture_summary, simplify_content
 from isl_feature import render_isl_translator
 import streamlit.components.v1 as components
 
+# ============================================================
+# 🔑 GEMINI API KEY
+# Recommended (deployed): set GEMINI_API_KEY in Streamlit Secrets.
+# Local option: paste your key below (keep the quotes).
+# Example: GEMINI_API_KEY = "AIzaSy..."
+# ============================================================
+GEMINI_API_KEY = "PASTE_YOUR_GEMINI_API_KEY_HERE"
+
 st.set_page_config(
-    page_title="EduAcess",
+    page_title="EduAccess",
     page_icon="📚",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 st.markdown("""
 <style>
+    /* Base */
+    .stApp {
+        background: linear-gradient(180deg, #f7f9fc 0%, #eef3fb 100%);
+    }
+    .block-container {
+        padding-top: 1.5rem;
+        padding-bottom: 2rem;
+        max-width: 1200px;
+    }
 
-.main {
-    padding-top: 1rem;
-}
+    /* Sidebar */
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #1f3a5f 0%, #162b45 100%);
+        border-right: 1px solid rgba(255,255,255,0.08);
+    }
+    [data-testid="stSidebar"] * {
+        color: #eef4fb;
+    }
+    [data-testid="stSidebar"] .stRadio label {
+        padding: 4px 0;
+    }
+    [data-testid="stSidebar"] hr {
+        border-color: rgba(255,255,255,0.15);
+    }
 
-div.stButton > button {
-    width: 100%;
-    border-radius: 10px;
-}
+    /* Hero */
+    .hero {
+        background: linear-gradient(135deg, #2b6cb0 0%, #4c8fd6 50%, #6aa9e6 100%);
+        color: white;
+        padding: 28px 32px;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(43, 108, 176, 0.18);
+        margin-bottom: 1.25rem;
+    }
+    .hero h1 {
+        margin: 0 0 8px 0;
+        font-size: 2rem;
+        color: white;
+    }
+    .hero p {
+        margin: 0;
+        font-size: 1.02rem;
+        color: rgba(255,255,255,0.92);
+    }
 
-[data-testid="stSidebar"] {
-    width: 280px;
-}
+    /* Cards */
+    .feature-card {
+        background: #ffffff;
+        border: 1px solid #e6edf5;
+        border-radius: 14px;
+        padding: 18px 18px 14px 18px;
+        box-shadow: 0 4px 14px rgba(31, 58, 95, 0.06);
+        min-height: 140px;
+    }
+    .feature-card h3 {
+        margin: 0 0 8px 0;
+        font-size: 1.05rem;
+        color: #1f3a5f;
+    }
+    .feature-card p {
+        margin: 0;
+        color: #4a5f78;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
 
+    /* Buttons */
+    div.stButton > button {
+        width: 100%;
+        border-radius: 10px;
+        border: none;
+        background: #2b6cb0;
+        color: white;
+        font-weight: 600;
+        padding: 0.6rem 1rem;
+    }
+    div.stButton > button:hover {
+        background: #245d96;
+        color: white;
+    }
+
+    /* Inputs */
+    .stTextArea textarea, .stTextInput input {
+        border-radius: 10px;
+    }
+
+    /* Section headings */
+    .section-title {
+        color: #1f3a5f;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    .muted {
+        color: #5f7288;
+        margin-top: 0;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -57,11 +168,31 @@ def generate_vtt(segments) -> str:
 # Folder where the per-letter ISL images live (A.png, B.png, ...)
 ISL_DIR = os.path.join(os.path.dirname(__file__), "isl")
 
+# Use the API key from code placeholder, Streamlit secrets, or environment variable.
+def _get_api_key() -> str:
+    # 1) Local/code placeholder (if user pasted a real key)
+    key = (GEMINI_API_KEY or "").strip()
+    if key and key != "PASTE_YOUR_GEMINI_API_KEY_HERE":
+        return key
+    # 2) Streamlit Cloud secrets
+    try:
+        secret_key = st.secrets.get("GEMINI_API_KEY", "")
+        if secret_key:
+            return str(secret_key).strip()
+    except Exception:
+        pass
+    # 3) Environment variable fallback
+    return (os.environ.get("GEMINI_API_KEY", "") or "").strip()
+
+api_key = _get_api_key()
+api_key_configured = bool(api_key) and api_key != "PASTE_YOUR_GEMINI_API_KEY_HERE"
+
 with st.sidebar:
-    st.title("EduAcess")
+    st.markdown("## 📚 EduAccess")
+    st.caption("Inclusive learning, made simpler.")
 
     page = st.radio(
-        "Features",
+        "Navigate",
         [
             "Home",
             "Audio Transcription",
@@ -72,27 +203,55 @@ with st.sidebar:
             "Indian Sign Language"
         ]
     )
-    
-    st.write("---")
-    st.header("🔑 API Settings")
-    api_key = st.text_input("Gemini API Key", type="password", value=os.environ.get("GEMINI_API_KEY", ""), key="gemini_api_key")
+
+    st.markdown("---")
+    st.markdown("### Status")
+    if api_key_configured:
+        st.success("Gemini AI: Ready")
+    else:
+        st.warning("Gemini API key not set")
+        st.caption("Add your key in `app.py` (GEMINI_API_KEY).")
 
 if page == "Home":
 
     st.markdown("""
-    ### Welcome to EduAcess
+    <div class="hero">
+        <h1>📚 EduAccess</h1>
+        <p>An inclusive classroom assistant that turns lectures into accessible, easy-to-understand learning material.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    Features:
-    - 🎤 Audio to Text (File Upload & Live)
-    - 📝 Smart Summaries (Powered by Gemini)
-    - 📖 Simplified Learning
-    - 🌐 Multi-language Support
-    - 🤟 Indian Sign Language
-    """)
+    st.markdown("### What you can do")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown("""
+        <div class="feature-card">
+            <h3>🎤 Transcribe Lectures</h3>
+            <p>Upload audio/video for transcripts and subtitles, or use live speech-to-text during class.</p>
+        </div>
+        """, unsafe_allow_html=True)
+    with c2:
+        st.markdown("""
+        <div class="feature-card">
+            <h3>📝 Summarize & Simplify</h3>
+            <p>Turn long transcripts into structured notes and rewrite complex topics in simple language.</p>
+        </div>
+        """, unsafe_allow_html=True)
+    with c3:
+        st.markdown("""
+        <div class="feature-card">
+            <h3>🌐 Translate & ISL</h3>
+            <p>Translate content into regional languages and explore Indian Sign Language support.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("")
+    st.info("Tip: Use the sidebar to switch features. For AI features, add your Gemini API key in `app.py`.")
 
 elif page == "Audio Transcription":
 
-    st.header("🎤 Audio Transcription")
+    st.markdown('<p class="section-title">🎤 Audio Transcription</p>', unsafe_allow_html=True)
+    st.markdown('<p class="muted">Upload a lecture recording or use live captions during class.</p>', unsafe_allow_html=True)
 
     tab_upload, tab_live = st.tabs(["📁 Upload Video/Audio", "🎙️ Live Lecture"])
 
@@ -169,10 +328,11 @@ elif page == "Audio Transcription":
 
 elif page == "Summary Generator":
 
-    st.header("📝 Summary Generator")
+    st.markdown('<p class="section-title">📝 Summary Generator</p>', unsafe_allow_html=True)
+    st.markdown('<p class="muted">Turn a transcript into structured notes and revision questions.</p>', unsafe_allow_html=True)
 
-    if not api_key:
-        st.warning("⚠️ Please enter a Gemini API Key in the sidebar to generate a summary.")
+    if not api_key_configured:
+        st.warning("⚠️ Gemini API key is not configured. Add your key in `app.py` (GEMINI_API_KEY).")
 
     transcript = st.text_area(
         "Transcript",
@@ -180,8 +340,8 @@ elif page == "Summary Generator":
     )
 
     if st.button("Generate Summary"):
-        if not api_key:
-            st.error("⚠️ Please enter a Gemini API Key in the sidebar.")
+        if not api_key_configured:
+            st.error("⚠️ Gemini API key is not configured. Add your key in `app.py` (GEMINI_API_KEY).")
         elif not transcript.strip():
             st.warning("Please enter a transcript to summarize.")
         else:
@@ -201,10 +361,11 @@ elif page == "Summary Generator":
 
 elif page == "Simplify Content":
 
-    st.header("📖 Simplify Concepts")
+    st.markdown('<p class="section-title">📖 Simplify Concepts</p>', unsafe_allow_html=True)
+    st.markdown('<p class="muted">Rewrite complex content into clear, student-friendly explanations.</p>', unsafe_allow_html=True)
 
-    if not api_key:
-        st.warning("⚠️ Please enter a Gemini API Key in the sidebar to simplify content.")
+    if not api_key_configured:
+        st.warning("⚠️ Gemini API key is not configured. Add your key in `app.py` (GEMINI_API_KEY).")
 
     content = st.text_area(
         "Enter Content",
@@ -215,8 +376,8 @@ elif page == "Simplify Content":
         st.session_state.simplified_result = ""
 
     if st.button("Simplify"):
-        if not api_key:
-            st.error("⚠️ Please enter a Gemini API Key in the sidebar.")
+        if not api_key_configured:
+            st.error("⚠️ Gemini API key is not configured. Add your key in `app.py` (GEMINI_API_KEY).")
         elif not content.strip():
             st.warning("Please enter some content to simplify.")
         else:
@@ -234,10 +395,11 @@ elif page == "Simplify Content":
 
 elif page == "Translation":
 
-    st.header("🌐 Translation")
+    st.markdown('<p class="section-title">🌐 Translation</p>', unsafe_allow_html=True)
+    st.markdown('<p class="muted">Translate lecture content into regional languages for better accessibility.</p>', unsafe_allow_html=True)
 
-    if not api_key:
-        st.warning("⚠️ Please enter a Gemini API Key in the sidebar to use translation.")
+    if not api_key_configured:
+        st.warning("⚠️ Gemini API key is not configured. Add your key in `app.py` (GEMINI_API_KEY).")
 
     language = st.selectbox(
         "Select Language",
@@ -254,8 +416,8 @@ elif page == "Translation":
         st.session_state.translated_result = ""
 
     if st.button("Translate"):
-        if not api_key:
-            st.error("⚠️ Please enter a Gemini API Key in the sidebar.")
+        if not api_key_configured:
+            st.error("⚠️ Gemini API key is not configured. Add your key in `app.py` (GEMINI_API_KEY).")
         elif not text.strip():
             st.warning("Please enter text to translate.")
         else:
